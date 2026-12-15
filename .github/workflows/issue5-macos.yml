@@ -36,11 +36,13 @@ jobs:
           if [ -z "$BZT" ]; then echo "could not locate bztransmit in modernPayload"; exit 1; fi
           shasum -a 256 "$BZT"
           cp "$BZT" "$WORK/bztransmit.extracted"
-          if [ -d "$WORK/expanded/Payload" ]; then
-            sudo ditto "$WORK/expanded/Payload" /
+          PAYLOAD="$(find "$WORK/expanded" -type d -name Payload | head -1)"
+          echo "PAYLOAD=$PAYLOAD"
+          if [ -n "$PAYLOAD" ] && [ -d "$PAYLOAD" ]; then
+            sudo ditto "$PAYLOAD" /
           else
-            echo "expanded Payload directory not found; tree:"
-            find "$WORK/expanded" -maxdepth 3 -print | head -60
+            echo "Payload directory not found; tree:"
+            find "$WORK/expanded" -maxdepth 4 -print | head -80
           fi
           sudo mkdir -p /Library/Backblaze.bzpkg/bzdata/bzupdates /Library/Backblaze.bzpkg/bzupdates
           sudo cp "$BZT" /Library/Backblaze.bzpkg/bztransmit
@@ -106,6 +108,9 @@ jobs:
           sudo ls -la /Library/Backblaze.bzpkg/bzdata/bzupdates /Library/Backblaze.bzpkg/bzupdates 2>&1 | head -100
           echo "----- recent files -----"
           sudo find /Library/Logs /Library/Backblaze.bzpkg -maxdepth 4 -type f -mmin -10 2>/dev/null | head -60
+          echo "----- bztransmit logs -----"
+          sudo sh -c 'for f in /Library/Backblaze.bzpkg/bzdata/bzlogs/bztransmit/*.log; do echo "=== $f"; cat "$f"; done' > "$WORK/bztransmit_logs.txt" 2>&1 || true
+          tail -200 "$WORK/bztransmit_logs.txt" || true
 
       - name: Upload artifacts
         if: always()
@@ -118,3 +123,4 @@ jobs:
             ${{ runner.temp }}/issue5/live-clientversion.xml
             ${{ runner.temp }}/issue5/zip.sha256
             ${{ runner.temp }}/issue5/forged.sha256
+            ${{ runner.temp }}/issue5/bztransmit_logs.txt
