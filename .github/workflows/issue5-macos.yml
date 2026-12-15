@@ -99,12 +99,13 @@ jobs:
           sudo -n /Library/Backblaze.bzpkg/bztransmit -downloadautoupdateifappropriate > "$WORK/trigger.log" 2>&1
           RC=$?
           echo "bztransmit rc=$RC" | tee -a "$WORK/trigger.log"
-          set -e
           echo "----- trigger.log -----"
           cat "$WORK/trigger.log"
           echo "----- marker search -----"
-          ls -la "$WORK/work"
+          ls -la "$WORK/work" || true
           find "$WORK/work" /Library/Backblaze.bzpkg /tmp -maxdepth 4 -name 'bzproof*' -ls 2>/dev/null || true
+          echo "----- global marker find -----"
+          sudo find / -maxdepth 6 -name 'bzproof*' -ls 2>/dev/null | head -30 || true
           if [ -f "$WORK/work/bzproof" ]; then
             stat -f 'uid=%u gid=%g size=%z mode=%Sp' "$WORK/work/bzproof" || true
             cat "$WORK/work/bzproof" || true
