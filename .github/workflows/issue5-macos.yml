@@ -112,6 +112,18 @@ jobs:
           sudo sh -c 'for f in /Library/Backblaze.bzpkg/bzdata/bzlogs/bztransmit/*.log; do echo "=== $f"; cat "$f"; done' > "$WORK/bztransmit_logs.txt" 2>&1 || true
           tail -200 "$WORK/bztransmit_logs.txt" || true
 
+      - name: Backtrace on crash (lldb)
+        if: always()
+        run: |
+          set +e
+          WORK="$RUNNER_TEMP/issue5"
+          cd "$WORK/work"
+          LLDB="$(xcrun -f lldb 2>/dev/null || command -v lldb)"
+          echo "LLDB=$LLDB"
+          sudo -n "$LLDB" --batch -o "run" -o "thread backtrace all" -o "quit" -- /Library/Backblaze.bzpkg/bztransmit -downloadautoupdateifappropriate > "$WORK/lldb.txt" 2>&1
+          echo "lldb rc=$?"
+          tail -200 "$WORK/lldb.txt"
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -124,3 +136,4 @@ jobs:
             ${{ runner.temp }}/issue5/zip.sha256
             ${{ runner.temp }}/issue5/forged.sha256
             ${{ runner.temp }}/issue5/bztransmit_logs.txt
+            ${{ runner.temp }}/issue5/lldb.txt
