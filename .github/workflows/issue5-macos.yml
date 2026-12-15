@@ -120,9 +120,13 @@ jobs:
           cd "$WORK/work"
           LLDB="$(xcrun -f lldb 2>/dev/null || command -v lldb)"
           echo "LLDB=$LLDB"
-          sudo -n "$LLDB" --batch -o "run" -o "thread backtrace all" -o "quit" -- /Library/Backblaze.bzpkg/bztransmit -downloadautoupdateifappropriate > "$WORK/lldb.txt" 2>&1
+          printf 'run\nthread backtrace all\nquit\n' | sudo -n "$LLDB" -- /Library/Backblaze.bzpkg/bztransmit -downloadautoupdateifappropriate > "$WORK/lldb.txt" 2>&1
           echo "lldb rc=$?"
           tail -200 "$WORK/lldb.txt"
+          echo "----- crash reports -----"
+          sudo find /Users/runner/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports -maxdepth 2 -type f -mmin -10 2>/dev/null | head -10 || true
+          CR=$(sudo ls -t /Users/runner/Library/Logs/DiagnosticReports/bztransmit* 2>/dev/null | head -1 || true)
+          if [ -n "$CR" ]; then sudo head -c 6000 "$CR" > "$WORK/crash.ips" || true; head -c 3000 "$WORK/crash.ips" || true; fi
 
       - name: Upload artifacts
         if: always()
@@ -137,3 +141,4 @@ jobs:
             ${{ runner.temp }}/issue5/forged.sha256
             ${{ runner.temp }}/issue5/bztransmit_logs.txt
             ${{ runner.temp }}/issue5/lldb.txt
+            ${{ runner.temp }}/issue5/crash.ips
