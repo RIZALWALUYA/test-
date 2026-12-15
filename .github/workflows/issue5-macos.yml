@@ -44,7 +44,13 @@ jobs:
             echo "Payload directory not found; tree:"
             find "$WORK/expanded" -maxdepth 4 -print | head -80
           fi
-          sudo mkdir -p /Library/Backblaze.bzpkg/bzdata/bzupdates /Library/Backblaze.bzpkg/bzupdates
+          sudo mkdir -p /Library/Backblaze.bzpkg/bzdata/bzupdates \
+            /Library/Backblaze.bzpkg/bzdata/bzfilelists \
+            /Library/Backblaze.bzpkg/bzdata/bzlogs/bztransmit \
+            /Library/Backblaze.bzpkg/bzdata/bzbackup/bzdatacenter/bz_sent \
+            /Library/Backblaze.bzpkg/bzdata/bzbackup/bzdatacenter/bz_received \
+            /Library/Backblaze.bzpkg/bzdata/bzrestore \
+            /Library/Backblaze.bzpkg/bzupdates
           sudo cp "$BZT" /Library/Backblaze.bzpkg/bztransmit
           sudo chmod 755 /Library/Backblaze.bzpkg/bztransmit
           sudo xattr -dr com.apple.quarantine /Library/Backblaze.bzpkg 2>/dev/null || true
