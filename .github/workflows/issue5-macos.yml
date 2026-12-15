@@ -28,8 +28,8 @@ jobs:
           curl -fL --retry 3 -o bzinstall-mac-10.0.4.1082.zip "https://ca000.backblaze.com/api/install_backblaze?file=bzinstall-mac-10.0.4.1082.zip"
           shasum -a 256 bzinstall-mac-10.0.4.1082.zip | tee zip.sha256
           unzip -q -o bzinstall-mac-10.0.4.1082.zip -d pkg
-          ls -la pkg
-          pkgutil --expand-full pkg/modernPayload.pkg "$WORK/expanded"
+          ls -la pkg pkg/bzdoinstall.app/Contents/Resources | head -40
+          pkgutil --expand-full "pkg/bzdoinstall.app/Contents/Resources/modernPayload.pkg" "$WORK/expanded"
           ls -la "$WORK/expanded" | head -20
           BZT="$(find "$WORK/expanded" -type f -name bztransmit | head -1)"
           echo "BZT=$BZT"
